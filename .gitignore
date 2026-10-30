@@ -54,3 +54,4 @@ video_processing/*/__pycache__/
 video_processing/faces.json
 video_processing/known_faces.json
 video_processing/unknown_faces.json
+video_processing/camera_backend/server.js.backup

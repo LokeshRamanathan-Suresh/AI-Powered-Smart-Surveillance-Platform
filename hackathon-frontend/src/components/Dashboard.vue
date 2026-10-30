@@ -207,21 +207,42 @@ function onFaceDbDragLeave(): void { faceDbDragOver.value = false }
 async function onFaceDbDrop(e: DragEvent): Promise<void> {
   e.preventDefault()
   faceDbDragOver.value = false
-  const files = Array.from(e.dataTransfer?.files ?? []).filter(f => f.type.startsWith('image/'))
+  const files = Array.from(e.dataTransfer?.files ?? []).filter(f => /\.(jpe?g|png)$/i.test(f.name))
   await uploadFaceDbFiles(files)
 }
 async function onFaceDbFileInput(e: Event): Promise<void> {
-  const files = Array.from((e.target as HTMLInputElement).files ?? []).filter(f => f.type.startsWith('image/'))
+  const files = Array.from((e.target as HTMLInputElement).files ?? []).filter(f => /\.(jpe?g|png)$/i.test(f.name))
   await uploadFaceDbFiles(files)
 }
 async function uploadFaceDbFiles(files: File[]): Promise<void> {
   if (!files.length) return
+
   faceDbUploadStatus.value = `Uploading ${files.length} file${files.length !== 1 ? 's' : ''}…`
+
   const fd = new FormData()
   files.forEach(f => fd.append('images', f, f.name))
-  await fetch('/face_db/upload', { method: 'POST', body: fd })
-  faceDbUploadStatus.value = null
-  await fetchFaceDb()
+
+  try {
+    const response = await fetch('/face_db/upload', {
+      method: 'POST',
+      body: fd
+    })
+
+    const result = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      throw new Error(result.error || `Upload failed (${response.status})`)
+    }
+
+    const savedCount = Array.isArray(result.saved) ? result.saved.length : 0
+    faceDbUploadStatus.value = `${savedCount} image${savedCount !== 1 ? 's' : ''} uploaded successfully.`
+
+    await fetchFaceDb()
+  } catch (error) {
+    faceDbUploadStatus.value = error instanceof Error
+      ? `Upload failed: ${error.message}`
+      : 'Upload failed. Please try again.'
+  }
 }
 
 // ── Gemini AI Analysis ───────────────────────────────────────────────────────
@@ -919,11 +940,11 @@ onUnmounted(() => {
               <component :is="ImagePlus" :size="22" />
               <span v-if="!faceDbUploadStatus">Drop photos here or <u>click to browse</u></span>
               <span v-else class="facedb-uploading">{{ faceDbUploadStatus }}</span>
-              <span class="facedb-hint">JPEG · PNG · WEBP — filename becomes the person's name</span>
+              <span class="facedb-hint">JPG · JPEG · PNG — filename becomes the person's name</span>
               <input
                 ref="faceDbInput"
                 type="file"
-                accept="image/*"
+                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                 multiple
                 class="facedb-file-input"
                 @change="onFaceDbFileInput"
