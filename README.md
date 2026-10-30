@@ -226,12 +226,3 @@ This is a prototype, not a validated production security product. Potential next
 ## Responsible use
 
 Face recognition and behavioral analysis can affect privacy and civil liberties. Use this project only in lawful, consent-aware settings. Do not treat an automated match or a model-generated activity description as proof of identity, intent, or wrongdoing. Human review is necessary, and performance must be evaluated before any consequential use.
-
-## Author
-
-**Lokesh Ramanathan Suresh**
-Computer Science · Clemson University
-
----
-
-*Tiger Security is presented as a software engineering and computer-vision prototype. Hardware availability, API credentials, dependency versions, and runtime configuration determine which live features can be exercised in a given environment.*
